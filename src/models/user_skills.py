@@ -26,6 +26,11 @@ class User(Base):
     full_name: Mapped[str] = mapped_column(String(100), nullable=True)
     bio: Mapped[str] = mapped_column(Text, nullable=True)
 
+    avatar_url: Mapped[str] = mapped_column(String(500), nullable=True)
+    phone: Mapped[str] = mapped_column(String(20), nullable=True)
+    location: Mapped[str] = mapped_column(String(100), nullable=True)
+
+
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=True)
     updated_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True),

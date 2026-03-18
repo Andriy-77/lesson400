@@ -7,45 +7,48 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from settings import get_db
 from src.routes import skills, statistic
+from src.routes.stats import router as stats_router
+from src.routes.exchanges import router as exchanges_router
 
-# Створюємо екземпляр FastAPI з метаданими
 app = FastAPI(
     title="SkillSwap API",
     description="API для платформи обміну навичками між підлітками",
-    version="1.0.0",
+    version="2.0.0",
     contact={"name": "SkillSwap Team", "email": "support@skillswap.com"},
 )
 
 app.include_router(skills.router)
 app.include_router(statistic.router)
+app.include_router(stats_router)      
+app.include_router(exchanges_router)  
 
 
 @app.get("/", tags=["General"])
 def read_root():
-    """Головна сторінка API з інформацією про доступні endpoints"""
     return {
         "message": "Ласкаво просимо до SkillSwap API!",
-        "description": "Платформа для обміну навичками",
-        "version": "1.0.0",
-        "endpoints": {"documentation": "/docs", "skills": "/skills", "health": "/health"},
+        "version": "2.0.0",
+        "endpoints": {
+            "documentation": "/docs",
+            "skills": "/skills",
+            "exchanges": "/api/exchanges",
+            "stats": "/api/stats",
+            "health": "/health",
+        },
     }
 
 
 @app.get("/health", tags=["General"])
 async def health_check(db: AsyncSession = Depends(get_db)):
-    """Перевірка стану сервера"""
     try:
         res = await db.execute(text("SELECT 1"))
         db_status = "connected" if res else "not connected"
     except Exception as e:
-        db_status = f"not connected: error: {str(e)}"
+        db_status = f"error: {str(e)}"
 
     return {
         "status": "healthy",
-        "database": {
-            "status": db_status,
-            "timestamp": datetime.now().isoformat(),
-        },
+        "database": {"status": db_status, "timestamp": datetime.now().isoformat()},
         "timestamp": datetime.now().isoformat(),
     }
 
